@@ -175,4 +175,16 @@ is written to `LOOP_JOURNAL.md` with *when* and *where*, and nothing is pushed.
   commits, journals it, wakes the GitHub expert exactly once to push, then exits 0.
 - `HALT` — `MAX_ATTEMPTS` (default 6) exhausted without perfection. Nothing is pushed, the loop
   exits non-zero, and the journal holds the full when/where history for a human to continue.
+- `CYCLE RESTART` — an agent that repeats the same **one or two phrases** (or re-issues the
+  identical tool call with no file change in between) `REPEAT_MAX_REPEATS` times in a row is
+  declared stuck. Its context is first **emptied and replaced by a compacted brief** (the way an
+  editor's `/compact` works: online via `COMPACT_MODEL`, or an offline digest of the real tool
+  calls and failures) and the agent starts again from it with `COMPACTED_STEPS` steps. If the
+  compacted life also stalls, the cycle is cut short immediately: the rest of the pipeline is
+  skipped, the gates are not run, the work is rolled back to the latest GitHub commit, and the
+  cycle starts over with the stall recorded in `LOOP_JOURNAL.md` as a `LOOP` finding.
+  `MAX_CYCLE_RESTARTS` (default 3) restarted cycles in a row ends the run as `HALT`.
+- `CONTEXT OVERFLOW` — independently of repetition, an agent whose context passes
+  `CONTEXT_TOKENS` (default 9000 estimated tokens) has its context compacted before the next
+  turn, so a full window never becomes the reason it starts thrashing.
 - There is no "good enough" third outcome. Partial work is rolled back, never carried forward.
