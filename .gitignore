@@ -2,3 +2,4 @@ obj_dir/
 __pycache__/
 *.pyc
 .scratch/
+notes.md
